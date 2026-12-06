@@ -2,20 +2,14 @@
 
 Código del proyecto comunitario para Windows. Cada jugador de Steam prepara su copia a partir de su instalación del juego y usa su propia sesión de Steam. El servidor local se ejecuta en Windows.
 
-## Preparar la copia Steam
+## Preparar y jugar
 
-Necesitas el juego Steam App ID 723780 build 6372049 (1.17.30), Python 3.10 o posterior, .NET SDK 10, .NET Framework 4.x de Windows y una copia local de Mono.Cecil.dll compatible con el SDK. Se ha usado Mono.Cecil de ilspycmd 11.1.0.9782.
+1. Ten instalado Modern Combat Versus en Steam (build 6372049, versión 1.17.30), Python 3.10 o posterior de 64 bits con la opción **Add Python to PATH** y el SDK de .NET 10.
+2. En GitHub, pulsa **Code → Download ZIP** y extrae todo a una carpeta nueva.
+3. Abre **LAUNCHER.cmd**. En el primer inicio busca el juego en tus bibliotecas de Steam, incluso si están en otro disco. Si no lo encuentra, elige la carpeta que muestra Steam en **Administrar → Ver archivos locales**. El launcher descarga los componentes de preparación y genera la copia local. Para este primer inicio necesitas internet y unos 4 GB libres.
+4. Inicia sesión en Steam. En el launcher, elige **Este PC** o configura **Alojar LAN / VPN** o **Unirse a LAN / VPN**. En LAN, el invitado exporta su perfil, el anfitrión lo registra y le devuelve el archivo de conexión.
 
-Descarga el código desde **Code → Download ZIP** y extrae el ZIP, o clona el repositorio con Git. Desde la raíz de la copia, en PowerShell:
-
-```powershell
-python -m pip install -r requirements.txt
-python scripts/prepare_steam.py --steam-game 'C:\Program Files (x86)\Steam\steamapps\common\Modern Combat Versus' --cecil 'C:\ruta\a\Mono.Cecil.dll'
-```
-
-Si Steam está en otra biblioteca, cambia la ruta al juego. La preparación verifica la versión y los hashes de los dos ensamblados originales que parchea. Copia el juego a esta carpeta, genera localmente los recursos de interfaz y compila los parches. Reserva unos 4 GB para la copia. Si la preparación se interrumpe, vuelve a intentar en otra carpeta nueva.
-
-Después de preparar la copia, inicia sesión en Steam y abre `LAUNCHER.cmd`. Elige **Este PC** para jugar en local. Para LAN, un equipo elige **Alojar LAN / VPN** y el otro **Unirse a LAN / VPN**. El invitado exporta primero su propio perfil, el anfitrión lo registra y le devuelve la conexión. Las cuentas y los archivos de conexión se generan en cada instalación.
+En los siguientes inicios abre **LAUNCHER.cmd** directamente. Si la primera preparación se interrumpe después de empezar a copiar el juego, vuelve a extraer el ZIP en una carpeta nueva.
 
 - [Registro de jugadores LAN](GUIA_REGISTRAR_JUGADOR_LAN.md)
 - [Conexión y puertos](README_LAN_MODES.md)
