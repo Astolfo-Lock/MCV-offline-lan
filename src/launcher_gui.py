@@ -285,6 +285,14 @@ class LauncherWindow(ProfileTools, QMainWindow):
         self.set_busy(True)
         self.set_feedback('action_wait', action=self.buttons[action].text())
         self.log.clear()
+        self.action_log = self.root / 'research/runtime/launcher-last-action.log'
+        try:
+            self.action_log.parent.mkdir(parents=True, exist_ok=True)
+            self.action_log.write_text('', encoding='utf-8')
+        except OSError as error:
+            self.set_busy(False)
+            self.show_error(error)
+            return
         if action != 'Stop':
             try:
                 self.client_panel.save()
@@ -303,12 +311,25 @@ class LauncherWindow(ProfileTools, QMainWindow):
         text = bytes(self.process.readAllStandardOutput()).decode('utf-8', errors='replace')
         if text:
             self.log.insertPlainText(text)
+            try:
+                with self.action_log.open('a', encoding='utf-8') as stream:
+                    stream.write(text)
+            except OSError as error:
+                self.log.insertPlainText(f'\n{error}\n')
             self.log.ensureCursorVisible()
 
     def finished(self, code, status):
         self.read_output()
         self.set_busy(False)
-        self.set_feedback('completed' if code == 0 and status == QProcess.ExitStatus.NormalExit else 'action_failed')
+        if code == 0 and status == QProcess.ExitStatus.NormalExit:
+            self.set_feedback('completed')
+        else:
+            lines = self.log.toPlainText().splitlines()
+            detail = next((line.removeprefix('MCV_ERROR: ') for line in reversed(lines)
+                           if line.startswith('MCV_ERROR: ')), f'PowerShell exit code: {code}')
+            if not lines:
+                self.log.insertPlainText(detail)
+            self.set_feedback('operation_error', error=detail)
         self.refresh_status()
 
     def process_error(self, error):

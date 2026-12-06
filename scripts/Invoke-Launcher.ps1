@@ -5,6 +5,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+trap {
+    Write-Output ('MCV_ERROR: ' + $_.Exception.Message)
+    Write-Output $_.ScriptStackTrace
+    exit 1
+}
 $workspacePath = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $workspacePath
 . (Join-Path $PSScriptRoot 'Probe-Processes.ps1')

@@ -12,10 +12,6 @@ if ($NewMatch -or $networkChanged) {
     & (Join-Path $PSScriptRoot 'Stop-NetworkProbe.ps1') -Target network-client-two
     & (Join-Path $PSScriptRoot 'Stop-HostProbe.ps1') -Bootstrap
 }
-$configureArguments = @((Join-Path $PSScriptRoot 'configure_network.py'), '--mode', $Mode)
-if ($Mode -eq 'lan') { $configureArguments += @('--host', $HostAddress) }
-python @configureArguments
-if ($LASTEXITCODE -ne 0) { throw 'Network configuration failed.' }
 $networkExe = Join-Path $workspacePath 'network-client\ModernCombatVersus.exe'
 $existingClient = Get-OwnedProbe -WorkspacePath $workspacePath -RecordName 'network-process.json' -ExpectedExecutable $networkExe
 if ($existingClient) {
@@ -53,6 +49,10 @@ foreach ($playerEntry in @(@{name='player-one';folder='network-client'}, @{name=
     }
 }
 if ($addedAccounts) { & (Join-Path $PSScriptRoot 'Stop-HostProbe.ps1') -Bootstrap }
+$configureArguments = @((Join-Path $PSScriptRoot 'configure_network.py'), '--mode', $Mode)
+if ($Mode -eq 'lan') { $configureArguments += @('--host', $HostAddress) }
+python @configureArguments
+if ($LASTEXITCODE -ne 0) { throw 'Network configuration failed.' }
 $existingBootstrap = Get-OwnedProbe -WorkspacePath $workspacePath -RecordName 'bootstrap-process.json' -ExpectedExecutable $pythonExe -ExpectedScript $bootstrapScript
 if (!$existingBootstrap) { & (Join-Path $PSScriptRoot 'Start-BootstrapProbe.ps1') | Out-Null }
 Wait-LocalProbePort -Port 18080
