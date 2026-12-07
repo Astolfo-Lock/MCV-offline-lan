@@ -406,6 +406,8 @@ class BootstrapHandler(BaseHTTPRequestHandler):
             self._reply(200, self.server.origin + "/", text=True)
         elif route.path in {"/pandora/locate/storage", "/locate/storage"}:
             self._reply(200, self.server.origin + "/", text=True)
+        elif route.path in {"/pandora/locate/groupchat", "/locate/groupchat"}:
+            self._reply(200, self.server.origin + "/", text=True)
         elif route.path in {"/pandora/locate/social", "/locate/social"}:
             self._reply(200, self.server.origin + "/", text=True)
         elif route.path in {'/users/me', '/auth/users/me'}:
@@ -601,8 +603,38 @@ class BootstrapHandler(BaseHTTPRequestHandler):
             return
         self._reply(200, room)
 
+    def _filter_local_name(self, query):
+        if query:
+            self._reply(400, {"error": "invalid_request"})
+            return
+        if self.headers.get_content_type() != "application/x-www-form-urlencoded":
+            self._reply(415, {"error": "unsupported_media_type"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 4096:
+                self._reply(413 if length > 4096 else 400, {"error": "invalid_body_length"})
+                return
+            self.connection.settimeout(5)
+            fields = parse_qs(self.rfile.read(length).decode("utf-8"), keep_blank_values=True,
+                              strict_parsing=True, max_num_fields=2)
+            if set(fields) != {"access_token", "message"} or any(len(values) != 1 for values in fields.values()):
+                raise ValueError("Invalid name filter request")
+        except (ValueError, UnicodeError, OSError):
+            self._reply(400, {"error": "invalid_request"})
+            return
+        if self._authorize_token(fields["access_token"][0], all_of=("chat",)) is None:
+            return
+        message = fields["message"][0]
+        # The local service checks the format. The online moderation dictionary is unavailable.
+        rejected = not message.strip() or len(message) > 64 or not message.isprintable()
+        self._reply(200, {"matches": rejected, "result": "" if rejected else message})
+
     def do_POST(self):
         route = urlsplit(self.path)
+        if re.fullmatch(r"/chat/words(?:/[A-Za-z0-9_-]{1,24})?/filter", route.path):
+            self._filter_local_name(route.query)
+            return
         if route.path.startswith("/unavailable/"):
             self._reply(503, {"error": "commerce_unavailable_in_local_restoration"})
             return

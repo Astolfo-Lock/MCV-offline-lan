@@ -22,7 +22,7 @@ else:
 WORKSPACE = Path(__file__).resolve().parents[1]
 DEFAULT_ACCOUNTS_FILE = WORKSPACE / "research/runtime/local-accounts.json"
 SERVER_ACCOUNT = "local-server"
-PLAYER_SCOPES = frozenset({"auth", "lobby", "config", "storage_ro", "storage_restricted", "social"})
+PLAYER_SCOPES = frozenset({"auth", "lobby", "config", "storage_ro", "storage_restricted", "social", "chat"})
 SERVER_SCOPES = PLAYER_SCOPES | {"auth_admin_ro", "lobby_admin", "lobby_game_admin", "storage_admin"}
 PASSWORD_ITERATIONS = 200_000
 ACCOUNT_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,31}")
